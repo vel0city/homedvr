@@ -17,7 +17,7 @@ import { detectEncoder } from './transcoder.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3001;
-const RECORDINGS_DIR = path.resolve(process.env.RECORDINGS_DIR || './recordings');
+import { RECORDINGS_DIR } from './paths.js';
 const IS_PROD = process.env.NODE_ENV === 'production';
 
 // Ensure recordings directory exists

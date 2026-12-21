@@ -21,7 +21,7 @@ function parseQuality(q) {
   return (q && q in QUALITY_PRESETS) ? q : DEFAULT_QUALITY;
 }
 
-const RECORDINGS_DIR = path.resolve(process.env.RECORDINGS_DIR || './recordings');
+import { RECORDINGS_DIR } from '../paths.js';
 const router = asyncRouter();
 
 // GET /api/recordings  — list all recordings

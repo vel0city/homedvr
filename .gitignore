@@ -1,6 +1,7 @@
 node_modules/
 server/public/
-recordings/
+/recordings/
+/backups/
 *.db
 *.db-shm
 *.db-wal
