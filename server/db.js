@@ -4,7 +4,8 @@ import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const DB_PATH = path.join(__dirname, '..', 'homedvr.db');
+// HOMEDVR_DB overrides the location (tests use ':memory:')
+const DB_PATH = process.env.HOMEDVR_DB || path.join(__dirname, '..', 'homedvr.db');
 
 let db;
 

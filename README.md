@@ -159,6 +159,7 @@ server/
 client/src/
   pages/                LiveTV, Guide, Recordings
   components/           Player, GuideGrid, ChannelSidebar, etc.
+test/                   node:test suites (file naming, XMLTV import, series rules)
 recordings/             Local recording files (gitignored)
 ```
 

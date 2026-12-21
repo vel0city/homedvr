@@ -8,7 +8,8 @@
     "dev": "concurrently -n server,client -c blue,green \"node --watch --experimental-sqlite server/index.js\" \"vite\"",
     "build": "vite build",
     "start": "NODE_ENV=production node --experimental-sqlite server/index.js",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test --experimental-sqlite \"test/*.test.js\""
   },
   "dependencies": {
     "dotenv": "^16.4.5",
