@@ -154,7 +154,7 @@ export async function ensureHlsSession(guideNumber, streamUrl, quality = DEFAULT
   if (sessions.has(sessionKey)) {
     const s = sessions.get(sessionKey);
     s.lastAccess = Date.now();
-    await waitForPlaylist(path.join(s.hlsDir, 'index.m3u8'), PLAYLIST_TIMEOUT_MS);
+    await waitForPlaylist(path.join(s.hlsDir, 'index.m3u8'), PLAYLIST_TIMEOUT_MS, s);
     return s.hlsDir;
   }
 
@@ -178,6 +178,7 @@ export async function ensureHlsSession(guideNumber, streamUrl, quality = DEFAULT
     .output(playlistPath)
     .on('start', () => console.log(`[Transcoder] ${sessionKey} started (${encoder.name})`))
     .on('error', (err) => {
+      session.error = err.message.split('\n')[0];
       if (!err.message.includes('SIGTERM') && !err.message.includes('SIGKILL')) {
         console.error(`[Transcoder] ${sessionKey} error:`, err.message);
       }
@@ -193,7 +194,7 @@ export async function ensureHlsSession(guideNumber, streamUrl, quality = DEFAULT
   session.proc = proc;
   scheduleIdleCheck(sessionKey);
 
-  await waitForPlaylist(playlistPath, PLAYLIST_TIMEOUT_MS);
+  await waitForPlaylist(playlistPath, PLAYLIST_TIMEOUT_MS, session);
   return dir;
 }
 
@@ -236,13 +237,21 @@ function clearIdleTimer(key) {
   if (s?.idleTimer) clearInterval(s.idleTimer);
 }
 
-function waitForPlaylist(playlistPath, timeoutMs) {
+/**
+ * Resolve once ffmpeg has written the first playlist. Rejects right away with
+ * ffmpeg's error if the session's process fails first, instead of waiting out
+ * the full timeout.
+ */
+function waitForPlaylist(playlistPath, timeoutMs, session = null) {
   return new Promise((resolve, reject) => {
     const start = Date.now();
     const check = () => {
       if (!fs.existsSync(playlistPath) || fs.statSync(playlistPath).size === 0) {
+        if (session?.error) {
+          return reject(new Error(`ffmpeg failed: ${session.error}`));
+        }
         if (Date.now() - start > timeoutMs) {
-          return reject(new Error('Timeout waiting for HLS stream on channel'));
+          return reject(new Error('Timed out waiting for the HLS playlist'));
         }
         return setTimeout(check, 250);
       }
@@ -264,7 +273,7 @@ export async function ensureRecordingSession(recordingId, filepath, quality = DE
   if (sessions.has(sessionKey)) {
     const s = sessions.get(sessionKey);
     s.lastAccess = Date.now();
-    await waitForPlaylist(path.join(s.hlsDir, 'index.m3u8'), PLAYLIST_TIMEOUT_MS);
+    await waitForPlaylist(path.join(s.hlsDir, 'index.m3u8'), PLAYLIST_TIMEOUT_MS, s);
     return s.hlsDir;
   }
 
@@ -290,6 +299,12 @@ export async function ensureRecordingSession(recordingId, filepath, quality = DE
   sessions.set(sessionKey, session);
 
   const { inputOpts, outputOpts } = buildOptions(encoder.name, quality, { vod: true });
+  // Device recordings are HTTP URLs. While a recording is still in progress,
+  // ffmpeg's default ranged request ("Range: bytes=0-") has been seen to read
+  // 0 bytes from the HDHomeRun ("Invalid data found when processing input").
+  // Reading as a plain stream avoids range requests; the transcode only ever
+  // reads the input front to back, so nothing is lost.
+  if (/^https?:\/\//i.test(filepath)) inputOpts.push('-seekable 0');
 
   const proc = ffmpeg(filepath)
     .inputOptions(inputOpts)
@@ -297,6 +312,7 @@ export async function ensureRecordingSession(recordingId, filepath, quality = DE
     .output(playlistPath)
     .on('start', () => console.log(`[Transcoder] ${sessionKey} started (${encoder.name})`))
     .on('error', (err) => {
+      session.error = err.message.split('\n')[0];
       if (!err.message.includes('SIGTERM') && !err.message.includes('SIGKILL')) {
         console.error(`[Transcoder] ${sessionKey} error:`, err.message);
       }
@@ -313,7 +329,7 @@ export async function ensureRecordingSession(recordingId, filepath, quality = DE
   session.proc = proc;
   scheduleIdleCheck(sessionKey);
 
-  await waitForPlaylist(playlistPath, PLAYLIST_TIMEOUT_MS);
+  await waitForPlaylist(playlistPath, PLAYLIST_TIMEOUT_MS, session);
   return dir;
 }
 
