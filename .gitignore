@@ -1,0 +1,9 @@
+node_modules/
+server/public/
+recordings/
+*.db
+*.db-shm
+*.db-wal
+.env
+xmltv.xml
+*.log
