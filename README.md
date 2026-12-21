@@ -161,3 +161,7 @@ client/src/
   components/           Player, GuideGrid, ChannelSidebar, etc.
 recordings/             Local recording files (gitignored)
 ```
+
+## License
+
+[MIT](LICENSE)
