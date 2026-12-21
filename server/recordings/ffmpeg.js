@@ -10,9 +10,19 @@ export { RECORDINGS_DIR };
 // Map of recordingId -> ffmpeg command (for cancellation)
 const activeProcesses = new Map();
 
-/** Sanitize a string for use in a filename. */
-function sanitizeFilename(str) {
-  return str.replace(/[^\w\s\-().]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80);
+/**
+ * Sanitize a string for use as a file or folder name. Leading dots are stripped
+ * so a title can never become "." or ".." (which would escape RECORDINGS_DIR when
+ * used as a series folder) or a hidden file.
+ */
+export function sanitizeFilename(str) {
+  const clean = String(str ?? '')
+    .replace(/[^\w\s\-().]/g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/^[\s.]+/, '')
+    .slice(0, 80)
+    .trim();
+  return clean || 'Untitled';
 }
 
 /** Local-time "YYYY-MM-DD HHMM" for filenames. */

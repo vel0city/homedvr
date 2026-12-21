@@ -329,10 +329,13 @@ export function touchRecordingSession(recordingId, quality = DEFAULT_QUALITY) {
  * process didn't start (orphans from a previous server restart).
  */
 export function killOrphanedFfmpeg() {
-  import('node:child_process').then(({ execSync }) => {
+  import('node:child_process').then(({ execFileSync }) => {
     try {
-      // pkill -f matches ffmpeg commands that mention our HLS directory
-      execSync(`pkill -f "ffmpeg.*${HLS_BASE}" 2>/dev/null || true`);
+      // pkill -f matches ffmpeg commands that mention our HLS directory. No shell:
+      // the pattern is passed as a single argument. pkill exits 1 when nothing
+      // matched, which lands in the catch below.
+      const escaped = HLS_BASE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      execFileSync('pkill', ['-f', `ffmpeg.*${escaped}`], { stdio: 'ignore' });
       console.log('[Transcoder] Sent SIGTERM to any orphaned ffmpeg processes');
     } catch {}
   }).catch(() => {});

@@ -73,7 +73,7 @@ perl zap2xml.pl -u your@email.com -p yourpassword -c US -z 75201 -o xmltv.xml
 
 ```bash
 # Run nightly at 2 AM
-0 2 * * * cd /home/michael/Repos/homedvr && perl zap2xml.pl -u email -p pass -c US -z 75201 -o xmltv.xml
+0 2 * * * cd /path/to/homedvr && perl zap2xml.pl -u email -p pass -c US -z 75201 -o xmltv.xml
 ```
 
 ### Option B — Schedules Direct ($25/year, more reliable)
