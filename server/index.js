@@ -1,6 +1,5 @@
 import 'dotenv/config';
 import express from 'express';
-import cors from 'cors';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import fs from 'fs';
@@ -14,10 +13,10 @@ import artworkRouter from './routes/artwork.js';
 import { startScheduler } from './recordings/scheduler.js';
 import { getDb } from './db.js';
 import { detectEncoder } from './transcoder.js';
+import { RECORDINGS_DIR } from './paths.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3001;
-import { RECORDINGS_DIR } from './paths.js';
 const IS_PROD = process.env.NODE_ENV === 'production';
 
 // Ensure recordings directory exists
@@ -28,7 +27,6 @@ getDb();
 
 const app = express();
 
-app.use(cors());
 app.use(express.json());
 
 // API routes
@@ -73,5 +71,3 @@ app.listen(PORT, () => {
 
 // Start the recording scheduler
 startScheduler();
-
-export { RECORDINGS_DIR };

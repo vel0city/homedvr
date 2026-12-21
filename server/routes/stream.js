@@ -44,7 +44,6 @@ router.get('/hls/:guideNumber/:quality/index.m3u8', async (req, res) => {
     const playlistPath = path.join(dir, 'index.m3u8');
     res.setHeader('Content-Type', 'application/vnd.apple.mpegurl');
     res.setHeader('Cache-Control', 'no-cache, no-store');
-    res.setHeader('Access-Control-Allow-Origin', '*');
     res.sendFile(playlistPath);
   } catch (e) {
     console.error(`[Stream/HLS] ${guideNumber}/${quality}:`, e.message);

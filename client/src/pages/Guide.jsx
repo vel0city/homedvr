@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import GuideGrid from '../components/GuideGrid.jsx';
 import ProgramModal from '../components/ProgramModal.jsx';
 

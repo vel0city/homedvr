@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router';
 import Player from '../components/Player.jsx';
 import ChannelSidebar from '../components/ChannelSidebar.jsx';
 import { api } from '../api.js';

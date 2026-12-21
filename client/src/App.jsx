@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router';
 import Nav from './components/Nav.jsx';
 import LiveTV from './pages/LiveTV.jsx';
 import Guide from './pages/Guide.jsx';

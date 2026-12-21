@@ -21,7 +21,6 @@ function parseQuality(q) {
   return (q && q in QUALITY_PRESETS) ? q : DEFAULT_QUALITY;
 }
 
-import { RECORDINGS_DIR } from '../paths.js';
 const router = asyncRouter();
 
 // GET /api/recordings  — list all recordings
@@ -142,7 +141,6 @@ router.get('/:id/hls/:quality/index.m3u8', async (req, res) => {
     const playlist = path.join(dir, 'index.m3u8');
     res.setHeader('Content-Type', 'application/vnd.apple.mpegurl');
     res.setHeader('Cache-Control', 'no-cache, no-store');
-    res.setHeader('Access-Control-Allow-Origin', '*');
     res.sendFile(playlist);
   } catch (e) {
     console.error(`[RecStream] ${id}/${quality}:`, e.message);
