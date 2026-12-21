@@ -4,10 +4,22 @@
  * Time format in XMLTV: "20241112120000 -0600"
  */
 import { XMLParser } from 'fast-xml-parser';
+import { EntityDecoder } from '@nodable/entities';
 import fs from 'fs';
 import { getDb, transaction } from '../db.js';
 
+// XMLTV text uses the five XML entities (&amp; etc.) and numeric character
+// references (&#233; / &#xE9;); fast-xml-parser leaves the latter undecoded by
+// default. Entities declared in a DOCTYPE are never needed for guide data, so
+// they're blocked outright (left as literal text), which also rules out
+// entity-expansion attacks. Sharing one decoder is safe: parse() is synchronous.
+const entityDecoder = new EntityDecoder({
+  numericAllowed: true,
+  onInputEntity: () => 'block', // entities declared in the document's DOCTYPE
+});
+
 const parser = new XMLParser({
+  entityDecoder,
   ignoreAttributes: false,
   attributeNamePrefix: '@_',
   isArray: (name) => ['channel', 'programme', 'display-name', 'category', 'episode-num'].includes(name),

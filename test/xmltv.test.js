@@ -27,6 +27,10 @@ const XML = `<?xml version="1.0" encoding="UTF-8"?>
   <programme start="20260105190000 -0600" stop="20260105200000 -0600" channel="by-name">
     <title>Nova</title>
   </programme>
+  <programme start="20260105200000 -0600" stop="20260105210000 -0600" channel="by-name">
+    <title>Law &amp; Order</title>
+    <desc>Caf&#233; &lt;scene&gt; &#x2014; &quot;quoted&quot;</desc>
+  </programme>
   <programme start="20260105190000 -0600" stop="20260105200000 -0600" channel="unknown">
     <title>Unmapped channel</title>
   </programme>
@@ -43,12 +47,12 @@ before(async () => {
   ins.run('5.1', 'KXAS', 'http://hdhr/auto/v5.1');
   ins.run('13.1', 'KERA', 'http://hdhr/auto/v13.1');
   const result = await importXmltvString(XML);
-  assert.deepEqual(result, { channels: 3, programs: 3 });
+  assert.deepEqual(result, { channels: 3, programs: 4 });
   rows = db.prepare('SELECT * FROM programs ORDER BY start_time').all();
 });
 
 test('maps XMLTV channels by id, display-name number, or call sign', () => {
-  assert.deepEqual(rows.map((r) => r.channel_guide_number).sort(), ['13.1', '4.1', '5.1']);
+  assert.deepEqual([...new Set(rows.map((r) => r.channel_guide_number))].sort(), ['13.1', '4.1', '5.1']);
 });
 
 test('converts XMLTV timestamps with offsets to UTC unix seconds', () => {
@@ -66,6 +70,31 @@ test('parses metadata: xmltv_ns episode numbers are 0-based, categories, new fla
   assert.equal(kratts.category, 'Children');
   assert.equal(kratts.is_new, 1);
   assert.equal(kratts.program_id, 'EP01234567.0042');
+});
+
+test('decodes standard XML entities and numeric character references', () => {
+  const lo = rows.find((r) => r.title === 'Law & Order');
+  assert.ok(lo, 'title with &amp; was not decoded');
+  assert.equal(lo.description, 'Café <scene> — "quoted"');
+});
+
+test('does not expand entities declared in a DOCTYPE (no entity-expansion attacks)', async () => {
+  const db = getDb();
+  db.exec('DELETE FROM programs');
+  const lol = `<?xml version="1.0"?>
+<!DOCTYPE tv [
+  <!ENTITY a "boom">
+  <!ENTITY b "&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;">
+  <!ENTITY c "&b;&b;&b;&b;&b;&b;&b;&b;&b;&b;">
+]>
+<tv>
+  <channel id="I4.1.x"><display-name>KDFW</display-name></channel>
+  <programme start="20260105180000 -0600" stop="20260105183000 -0600" channel="I4.1.x">
+    <title>Show &a; &c;</title>
+  </programme>
+</tv>`;
+  await importXmltvString(lol);
+  assert.equal(db.prepare('SELECT title FROM programs').get().title, 'Show &a; &c;');
 });
 
 test('keeps numeric-looking titles as strings', () => {
