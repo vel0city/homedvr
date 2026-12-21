@@ -93,6 +93,9 @@ export default function RecordingPlayer({ recording }) {
         hlsRef.current = null;
       }
     };
+  // Keyed on the id, not the object: the Recordings page re-fetches the list every
+  // few seconds while conversions run, and a new object must not restart playback.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [recording?.id, quality, attempt]);
 
   if (!recording) {

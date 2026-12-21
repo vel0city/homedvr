@@ -126,7 +126,7 @@ export function startRecording(recording) {
     .on('end', () => {
       console.log(`[FFmpeg] Recording ${id} completed`);
       activeProcesses.delete(id);
-      let size = null;
+      let size;
       try { size = fs.statSync(filepath).size; } catch (e) {
         // A throw here would be an uncaught exception in an event handler (crash)
         console.error(`[FFmpeg] Recording ${id} finished but file is missing:`, e.message);

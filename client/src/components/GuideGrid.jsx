@@ -30,7 +30,6 @@ export default function GuideGrid({ onWatch, onSelect }) {
   const [loading, setLoading] = useState(true);
   const headerRef = useRef(null);
   const bodyRef = useRef(null);
-  const nowRef = useRef(null);
 
   const windowEnd = windowStart + WINDOW_MINS * 60;
 
@@ -46,7 +45,7 @@ export default function GuideGrid({ onWatch, onSelect }) {
       .then((data) => setGuide(data.channels || {}))
       .catch(console.error)
       .finally(() => setLoading(false));
-  }, [windowStart, channels.length]);
+  }, [windowStart, windowEnd, channels.length]);
 
   // Sync horizontal scroll between header and body
   function onBodyScroll(e) {

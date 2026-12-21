@@ -4,11 +4,15 @@
   "private": true,
   "license": "MIT",
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "dev": "concurrently -n server,client -c blue,green \"node --watch --experimental-sqlite server/index.js\" \"vite\"",
     "build": "vite build",
     "start": "NODE_ENV=production node --experimental-sqlite server/index.js",
     "preview": "vite preview",
+    "lint": "eslint .",
     "test": "node --test --experimental-sqlite \"test/*.test.js\""
   },
   "dependencies": {
@@ -23,9 +27,13 @@
     "react-router": "^7.18.8"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@vitejs/plugin-react": "^4.3.0",
     "autoprefixer": "^10.4.19",
     "concurrently": "^8.2.2",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
     "postcss": "^8.4.38",
     "tailwindcss": "^3.4.4",
     "vite": "^5.3.1"

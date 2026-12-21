@@ -1,6 +1,5 @@
 import { asyncRouter } from './async-router.js';
-import { getSetting, setSetting } from '../db.js';
-import { discoverDevice, syncChannels } from '../hdhomerun.js';
+import { discoverDevice } from '../hdhomerun.js';
 import { listDeviceRecordings, isDeviceStorageAvailable, NoDeviceStorageError } from '../recordings/device.js';
 
 const router = asyncRouter();

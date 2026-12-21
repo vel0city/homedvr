@@ -34,7 +34,6 @@ router.post('/sync', async (req, res) => {
 router.get('/:guideNumber', (req, res) => {
   const ch = getChannel(req.params.guideNumber);
   if (!ch) return res.status(404).json({ error: 'Channel not found' });
-  const now = Math.floor(Date.now() / 1000);
   const current = getCurrentProgram(req.params.guideNumber);
   res.json({ ...ch, current_program: current || null });
 });

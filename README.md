@@ -12,7 +12,7 @@ A web-based DVR frontend for the **HD Homerun FLEX 4K**. Watch live OTA TV, brow
 
 ## Requirements
 
-- **Node.js** 18+ (`node --version`)
+- **Node.js** 24+ (`node --version`; uses the built-in `node:sqlite`)
 - **FFmpeg** in `$PATH` (`ffmpeg -version`)
 - HD Homerun FLEX 4K reachable at `hdhomerun.local` (or set `HDHOMERUN_HOST` to its IP — recommended, mDNS doesn't cross VPNs)
 
@@ -162,6 +162,16 @@ client/src/
 test/                   node:test suites (file naming, XMLTV import, series rules)
 recordings/             Local recording files (gitignored)
 ```
+
+## Development
+
+```bash
+npm run lint   # ESLint
+npm test       # node:test against an in-memory database; no device or network needed
+npm run build  # production client build
+```
+
+GitHub Actions runs all three on every push and pull request (Node 24 and 26).
 
 ## License
 

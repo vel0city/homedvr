@@ -2,7 +2,6 @@ import { getDb, transaction } from './db.js';
 
 const HOST = process.env.HDHOMERUN_HOST || 'hdhomerun.local';
 const BASE_URL = `http://${HOST}`;
-const STREAM_PORT = 5004;
 
 let deviceCache = null;
 let deviceCacheTime = 0;
