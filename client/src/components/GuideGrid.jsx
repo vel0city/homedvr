@@ -63,6 +63,9 @@ export default function GuideGrid({ onWatch, onSelect }) {
   }, [windowStart]);
 
   const totalWidth = WINDOW_MINS * PX_PER_MIN;
+  // The grid has a fixed width; on wide screens auto margins center it, and on
+  // narrow ones the margins collapse to 0 and the body scrolls horizontally.
+  const gridWidth = CHANNEL_LABEL_W + totalWidth;
 
   // Generate time tick marks every 30 mins
   const ticks = [];
@@ -79,53 +82,57 @@ export default function GuideGrid({ onWatch, onSelect }) {
   return (
     <div className="flex flex-col h-full select-none">
       {/* Toolbar */}
-      <div className="flex items-center gap-2 px-3 py-2 bg-surface-800 border-b border-surface-600 shrink-0">
-        <button
-          onClick={() => setWindowStart((w) => w - WINDOW_MINS * 60)}
-          className="px-2 py-1 rounded text-sm bg-surface-700 hover:bg-surface-600 text-gray-300"
-        >
-          Prev
-        </button>
-        <span className="text-sm text-gray-300 flex-1 text-center">
-          {formatTime(windowStart)} – {formatTime(windowEnd)}
-        </span>
-        <button
-          onClick={() => setWindowStart(snapToHalfHour(Math.floor(Date.now() / 1000)))}
-          className="px-2 py-1 rounded text-sm bg-surface-700 hover:bg-surface-600 text-gray-300"
-        >
-          Now
-        </button>
-        <button
-          onClick={() => setWindowStart((w) => w + WINDOW_MINS * 60)}
-          className="px-2 py-1 rounded text-sm bg-surface-700 hover:bg-surface-600 text-gray-300"
-        >
-          Next
-        </button>
-        <button
-          onClick={() => api.refreshGuide()}
-          className="px-2 py-1 rounded text-sm bg-surface-700 hover:bg-surface-600 text-gray-400 text-xs"
-          title="Refresh EPG"
-        >
-          Refresh
-        </button>
+      <div className="bg-surface-800 border-b border-surface-600 shrink-0">
+        <div className="flex items-center gap-2 px-3 py-2 mx-auto" style={{ maxWidth: gridWidth }}>
+          <button
+            onClick={() => setWindowStart((w) => w - WINDOW_MINS * 60)}
+            className="px-2 py-1 rounded text-sm bg-surface-700 hover:bg-surface-600 text-gray-300"
+          >
+            Prev
+          </button>
+          <span className="text-sm text-gray-300 flex-1 text-center">
+            {formatTime(windowStart)} – {formatTime(windowEnd)}
+          </span>
+          <button
+            onClick={() => setWindowStart(snapToHalfHour(Math.floor(Date.now() / 1000)))}
+            className="px-2 py-1 rounded text-sm bg-surface-700 hover:bg-surface-600 text-gray-300"
+          >
+            Now
+          </button>
+          <button
+            onClick={() => setWindowStart((w) => w + WINDOW_MINS * 60)}
+            className="px-2 py-1 rounded text-sm bg-surface-700 hover:bg-surface-600 text-gray-300"
+          >
+            Next
+          </button>
+          <button
+            onClick={() => api.refreshGuide()}
+            className="px-2 py-1 rounded text-sm bg-surface-700 hover:bg-surface-600 text-gray-400 text-xs"
+            title="Refresh EPG"
+          >
+            Refresh
+          </button>
+        </div>
       </div>
 
       {/* Time header */}
-      <div className="flex shrink-0 bg-surface-800 border-b border-surface-600 overflow-hidden" ref={headerRef}>
-        <div style={{ width: CHANNEL_LABEL_W, minWidth: CHANNEL_LABEL_W }} className="shrink-0" />
-        <div style={{ width: totalWidth, minWidth: totalWidth }} className="relative h-7">
-          {ticks.map((m) => (
-            <div
-              key={m}
-              className="absolute top-0 h-full flex items-center"
-              style={{ left: m * PX_PER_MIN }}
-            >
-              <span className="text-xs text-gray-400 pl-1 whitespace-nowrap">
-                {formatTime(windowStart + m * 60)}
-              </span>
-              <div className="absolute left-0 top-0 h-full w-px bg-surface-600" />
-            </div>
-          ))}
+      <div className="shrink-0 bg-surface-800 border-b border-surface-600 overflow-hidden" ref={headerRef}>
+        <div className="flex mx-auto" style={{ width: gridWidth }}>
+          <div style={{ width: CHANNEL_LABEL_W, minWidth: CHANNEL_LABEL_W }} className="shrink-0" />
+          <div style={{ width: totalWidth, minWidth: totalWidth }} className="relative h-7">
+            {ticks.map((m) => (
+              <div
+                key={m}
+                className="absolute top-0 h-full flex items-center"
+                style={{ left: m * PX_PER_MIN }}
+              >
+                <span className="text-xs text-gray-400 pl-1 whitespace-nowrap">
+                  {formatTime(windowStart + m * 60)}
+                </span>
+                <div className="absolute left-0 top-0 h-full w-px bg-surface-600" />
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -140,7 +147,7 @@ export default function GuideGrid({ onWatch, onSelect }) {
             Loading guide...
           </div>
         ) : (
-          <div style={{ minWidth: CHANNEL_LABEL_W + totalWidth }}>
+          <div className="mx-auto" style={{ width: gridWidth }}>
             {channels.map((ch) => (
               <GuideRow
                 key={ch.guide_number}
