@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 import { useArtwork } from '../hooks/useArtwork.js';
 import RecordingPlayer from '../components/RecordingPlayer.jsx';
+import SeriesRuleForm, { SERIES_RULE_DEFAULTS } from '../components/SeriesRuleForm.jsx';
 
 const STATUS_COLORS = {
   scheduled: 'text-yellow-400',
@@ -147,7 +148,7 @@ export default function Recordings() {
             ) : tab === 'upcoming' ? (
               <UpcomingList recordings={upcoming} onDelete={deleteRecording} />
             ) : (
-              <SeriesList rules={seriesRules} onDelete={deleteSeriesRule} onReload={loadData} />
+              <SeriesList rules={seriesRules} onDelete={deleteSeriesRule} onReload={loadData} onToast={showToast} />
             )}
           </div>
         </div>
@@ -339,7 +340,52 @@ function LibraryList({ recordings, onDelete, onRetry, selected, onSelect }) {
   );
 }
 
-function SeriesList({ rules, onDelete, onReload }) {
+/** Rule fields whose new value differs from the stored one (booleans are stored as 0/1). */
+function changedRuleFields(rule, values) {
+  const changes = {};
+  for (const [key, val] of Object.entries(values)) {
+    const old = rule[key] ?? SERIES_RULE_DEFAULTS[key];
+    const same = typeof val === 'boolean' ? Boolean(old) === val : old === val;
+    if (!same) changes[key] = val;
+  }
+  return changes;
+}
+
+function EditSeriesModal({ rule, onClose, onSaved }) {
+  async function save(values) {
+    const changes = changedRuleFields(rule, values);
+    if (Object.keys(changes).length > 0) await api.updateSeriesRule(rule.id, changes);
+    onSaved();
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70"
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div className="bg-surface-800 border border-surface-600 rounded-xl shadow-2xl w-full max-w-lg mx-4 p-5 max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center gap-2 mb-4">
+          <div className="flex-1 min-w-0">
+            <h2 className="text-white font-semibold text-base leading-tight">Edit Series Rule</h2>
+            <p className="text-gray-400 text-sm truncate">{rule.title}</p>
+          </div>
+          <button
+            onClick={onClose}
+            className="text-gray-500 hover:text-white text-xl leading-none shrink-0"
+            aria-label="Close"
+          >
+            ✕
+          </button>
+        </div>
+        <SeriesRuleForm initial={rule} submitLabel="Save Changes" onSubmit={save} onCancel={onClose} />
+      </div>
+    </div>
+  );
+}
+
+function SeriesList({ rules, onDelete, onReload, onToast }) {
+  const [editing, setEditing] = useState(null);
+
   async function toggleSkipDups(rule) {
     try {
       await api.updateSeriesRule(rule.id, { skip_duplicates: !rule.skip_duplicates });
@@ -401,6 +447,12 @@ function SeriesList({ rules, onDelete, onReload }) {
             </div>
           </div>
           <button
+            onClick={() => setEditing(rule)}
+            className="shrink-0 text-xs px-2 py-1 rounded bg-surface-700 hover:bg-surface-600 text-gray-400 hover:text-white"
+          >
+            Edit
+          </button>
+          <button
             onClick={() => onDelete(rule.id)}
             className="shrink-0 text-xs px-2 py-1 rounded bg-surface-700 hover:bg-red-900 text-gray-400 hover:text-red-300"
           >
@@ -408,6 +460,17 @@ function SeriesList({ rules, onDelete, onReload }) {
           </button>
         </div>
       ))}
+      {editing && (
+        <EditSeriesModal
+          rule={editing}
+          onClose={() => setEditing(null)}
+          onSaved={() => {
+            setEditing(null);
+            onToast('Series rule updated');
+            onReload();
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { api } from '../api.js';
 import { useArtwork } from '../hooks/useArtwork.js';
+import SeriesRuleForm from './SeriesRuleForm.jsx';
 
 function formatTime(ts) {
   return new Date(ts * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -19,8 +20,6 @@ function formatDuration(secs) {
   const rem = m % 60;
   return rem ? `${h}h ${rem}m` : `${h}h`;
 }
-
-const PADDING_OPTIONS = [0, 1, 2, 5, 10, 15, 30];
 
 // ─── Detail view ────────────────────────────────────────────────────────────
 
@@ -131,34 +130,9 @@ function DetailView({ program, channel, onTune, onRecordOnce, onRecordSeries, on
 // ─── Series rule form view ───────────────────────────────────────────────────
 
 function SeriesView({ program, channel, onBack, onSaved, onClose }) {
-  const [anyChannel, setAnyChannel]       = useState(false);
-  const [paddingBefore, setPaddingBefore] = useState(0);
-  const [paddingAfter, setPaddingAfter]   = useState(0);
-  const [skipDups, setSkipDups]           = useState(true);
-  const [keepCount, setKeepCount]         = useState(10);
-  const [priority, setPriority]           = useState(5);
-  const [loading, setLoading]             = useState(false);
-  const [error, setError]                 = useState(null);
-
-  async function save() {
-    setLoading(true);
-    setError(null);
-    try {
-      await api.createSeriesRule({
-        title: program.title,
-        channel_guide_number: anyChannel ? null : channel.guide_number,
-        keep_count: keepCount,
-        record_new_only: 0,
-        padding_before: paddingBefore,
-        padding_after: paddingAfter,
-        skip_duplicates: skipDups,
-        priority,
-      });
-      onSaved();
-    } catch (e) {
-      setError(e.message);
-      setLoading(false);
-    }
+  async function create(values) {
+    await api.createSeriesRule({ title: program.title, ...values });
+    onSaved();
   }
 
   return (
@@ -185,126 +159,12 @@ function SeriesView({ program, channel, onBack, onSaved, onClose }) {
         </button>
       </div>
 
-      <div className="space-y-4 mb-5">
-        {/* Channel */}
-        <div>
-          <p className="text-xs text-gray-500 uppercase tracking-wide mb-1.5">Channel</p>
-          <div className="flex rounded overflow-hidden border border-surface-600">
-            {[false, true].map((isAny) => (
-              <button
-                key={String(isAny)}
-                onClick={() => setAnyChannel(isAny)}
-                className={`flex-1 py-1.5 text-sm transition-colors ${
-                  anyChannel === isAny
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-surface-700 text-gray-400 hover:text-white'
-                }`}
-              >
-                {isAny ? 'Any channel' : `This channel (${channel.guide_number})`}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Padding */}
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="text-xs text-gray-500 uppercase tracking-wide block mb-1.5">
-              Padding Before
-            </label>
-            <select
-              value={paddingBefore}
-              onChange={(e) => setPaddingBefore(Number(e.target.value))}
-              className="w-full bg-surface-700 border border-surface-600 rounded px-2 py-1.5 text-white text-sm"
-            >
-              {PADDING_OPTIONS.map((m) => (
-                <option key={m} value={m}>{m === 0 ? 'None' : `${m} min`}</option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="text-xs text-gray-500 uppercase tracking-wide block mb-1.5">
-              Padding After
-            </label>
-            <select
-              value={paddingAfter}
-              onChange={(e) => setPaddingAfter(Number(e.target.value))}
-              className="w-full bg-surface-700 border border-surface-600 rounded px-2 py-1.5 text-white text-sm"
-            >
-              {PADDING_OPTIONS.map((m) => (
-                <option key={m} value={m}>{m === 0 ? 'None' : `${m} min`}</option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        {/* Options */}
-        <div>
-          <p className="text-xs text-gray-500 uppercase tracking-wide mb-1.5">Recording Options</p>
-          <div className="space-y-2">
-            <label className="flex items-center gap-2.5 text-sm text-gray-300 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={skipDups}
-                onChange={(e) => setSkipDups(e.target.checked)}
-                className="accent-blue-500 w-4 h-4"
-              />
-              New episodes only (skip episodes already in library)
-            </label>
-          </div>
-        </div>
-
-        {/* Keep count */}
-        <div className="flex items-center gap-3">
-          <label className="text-sm text-gray-300 shrink-0">Keep</label>
-          <input
-            type="number"
-            min={1}
-            max={99}
-            value={keepCount}
-            onChange={(e) => setKeepCount(parseInt(e.target.value, 10) || 10)}
-            className="w-16 bg-surface-700 border border-surface-600 rounded px-2 py-1.5 text-white text-sm"
-          />
-          <span className="text-sm text-gray-400">episodes</span>
-        </div>
-
-        {/* Priority */}
-        <div>
-          <p className="text-xs text-gray-500 uppercase tracking-wide mb-1.5">
-            Priority <span className="text-gray-600 normal-case">({priority})</span>
-          </p>
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-gray-500">Low</span>
-            <input
-              type="range"
-              min={1}
-              max={10}
-              value={priority}
-              onChange={(e) => setPriority(Number(e.target.value))}
-              className="flex-1 accent-blue-500"
-            />
-            <span className="text-xs text-gray-500">High</span>
-          </div>
-        </div>
-      </div>
-
-      {error && <p className="text-red-400 text-sm mb-3">{error}</p>}
-
-      <div className="flex gap-2 justify-end">
-        <button
-          onClick={onBack}
-          className="px-4 py-2 rounded text-sm bg-surface-700 hover:bg-surface-600 text-gray-300 transition-colors"
-        >
-          Cancel
-        </button>
-        <button
-          onClick={save}
-          disabled={loading}
-          className="px-4 py-2 rounded text-sm font-medium bg-red-600 hover:bg-red-500 text-white disabled:opacity-50 transition-colors"
-        >
-          {loading ? 'Saving…' : 'Save Series Rule'}
-        </button>
-      </div>
+      <SeriesRuleForm
+        initial={{ channel_guide_number: channel.guide_number }}
+        submitLabel="Save Series Rule"
+        onSubmit={create}
+        onCancel={onBack}
+      />
     </>
   );
 }
